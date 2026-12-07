@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-  <h1>Kararsız mı kaldın?</h1>
+  <header class="hero">
+    <h1>Kararsız mı kaldın?</h1>
+    <p>Sor, topluluk oylasın, sen de karar ver.</p>
+  </header>
   <nav class="tabs" aria-label="Sıralama">
     <a href="?sirala=yeni" {% if sort == "yeni" %}aria-current="page"{% endif %}>Yeni</a>
     <a href="?sirala=populer" {% if sort == "populer" %}aria-current="page"{% endif %}>Popüler</a>
@@ -8,8 +11,11 @@
   {% for poll in page %}
     {% include "partials/poll_card.html" %}
   {% empty %}
-    <p>Henüz anket yok. İlk kararsızlığı sen paylaş!</p>
-    <p><a class="cta" href="{% url 'polls:create' %}">Anket Oluştur</a></p>
+    <div class="card empty">
+      <div class="empty-icon" aria-hidden="true">🤷</div>
+      <p>Henüz anket yok. İlk kararsızlığı sen paylaş!</p>
+      <a class="btn btn-primary" href="{% url 'polls:create' %}">Anket Oluştur</a>
+    </div>
   {% endfor %}
   {% include "partials/pagination.html" %}
 {% endblock %}

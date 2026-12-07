@@ -95,3 +95,11 @@
     }
   });
 })();
+
+// Toasts fade away on their own; errors stay a little longer.
+document.querySelectorAll(".toast").forEach((toast) => {
+  setTimeout(() => {
+    toast.classList.add("leaving");
+    setTimeout(() => toast.remove(), 400);
+  }, toast.classList.contains("error") ? 7000 : 4000);
+});

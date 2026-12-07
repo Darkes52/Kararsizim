@@ -1,11 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Üye Ol · Kararsızım{% endblock %}
 {% block content %}
+  <div class="panel">
   <h1>Üye Ol</h1>
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "partials/form_fields.html" %}
-    <button type="submit">Üye Ol</button>
+    <button type="submit" class="btn btn-primary btn-block">Üye Ol</button>
   </form>
-  <p>Zaten üye misin? <a href="{% url 'accounts:login' %}">Giriş yap</a></p>
+  <p class="panel-footer">Zaten üye misin? <a href="{% url 'accounts:login' %}">Giriş yap</a></p>
+  </div>
 {% endblock %}

@@ -3,17 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7C3AED">
   <title>{% block title %}Kararsızım{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
   {% include "partials/navbar.html" %}
+  {% if messages %}
+    <ul class="toasts" role="status">
+      {% for message in messages %}<li class="toast {{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
   <main>
-    {% if messages %}
-      <ul class="messages" role="status">
-        {% for message in messages %}<li class="message {{ message.tags }}">{{ message }}</li>{% endfor %}
-      </ul>
-    {% endif %}
     {% block content %}{% endblock %}
   </main>
   <script src="{% static 'js/main.js' %}" defer></script>

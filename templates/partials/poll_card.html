@@ -3,14 +3,19 @@
   <h2><a href="{% url 'polls:detail' poll.id %}">{{ poll.question }}</a></h2>
   <p class="meta">
     <a href="{% url 'polls:user_polls' poll.author.username %}">@{{ poll.author.username }}</a>
-    · {{ poll.created_at|ago }} · {{ poll.total_votes }} oy
+    <span>{{ poll.created_at|ago }}</span>
+    <span class="badge badge-count">{{ poll.total_votes }} oy</span>
   </p>
-  <ul class="options">
+  <ul class="chips">
     {% for option in poll.options.all %}<li>{{ option.text }}</li>{% endfor %}
   </ul>
-  {% if poll.has_voted %}<span class="voted">Oy verdin ✓</span>{% endif %}
-  {% if not poll.is_active %}<span class="closed">Bu anket oylamaya kapandı</span>{% endif %}
-  <a href="{% url 'polls:detail' poll.id %}">
-    {% if poll.is_active and not poll.has_voted %}Oyla →{% else %}Sonuçlar →{% endif %}
-  </a>
+  <div class="card-footer">
+    {% if poll.has_voted %}<span class="badge badge-voted">Oy verdin ✓</span>{% endif %}
+    {% if not poll.is_active %}<span class="badge badge-closed">Bu anket oylamaya kapandı</span>{% endif %}
+    {% if poll.is_active and not poll.has_voted %}
+      <a class="btn btn-primary" href="{% url 'polls:detail' poll.id %}">Oyla →</a>
+    {% else %}
+      <a class="btn btn-soft" href="{% url 'polls:detail' poll.id %}">Sonuçlar →</a>
+    {% endif %}
+  </div>
 </article>

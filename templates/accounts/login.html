@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Giriş Yap · Kararsızım{% endblock %}
 {% block content %}
+  <div class="panel">
   <h1>Giriş Yap</h1>
   {% url 'polls:create' as create_url %}
   {% if next == create_url %}
-    <p class="message">Anket oluşturmak için giriş yap ya da <a href="{% url 'accounts:register' %}">üye ol</a>.</p>
+    <p class="notice">Anket oluşturmak için giriş yap ya da <a href="{% url 'accounts:register' %}">üye ol</a>.</p>
   {% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">
     {% include "partials/form_fields.html" %}
-    <button type="submit">Giriş Yap</button>
+    <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
   </form>
-  <p>Hesabın yok mu? <a href="{% url 'accounts:register' %}">Üye ol</a></p>
+  <p class="panel-footer">Hesabın yok mu? <a href="{% url 'accounts:register' %}">Üye ol</a></p>
+  </div>
 {% endblock %}

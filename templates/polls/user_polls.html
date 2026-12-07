@@ -1,11 +1,17 @@
 {% extends "base.html" %}
 {% block title %}@{{ author.username }} · Kararsızım{% endblock %}
 {% block content %}
-  <h1>@{{ author.username }}</h1>
+  <header class="hero">
+    <h1>@{{ author.username }}</h1>
+    <p>{{ page.paginator.count }} anket</p>
+  </header>
   {% for poll in page %}
     {% include "partials/poll_card.html" %}
   {% empty %}
-    <p>Henüz anket paylaşılmamış.</p>
+    <div class="card empty">
+      <div class="empty-icon" aria-hidden="true">🤷</div>
+      <p>Henüz anket paylaşılmamış.</p>
+    </div>
   {% endfor %}
   {% include "partials/pagination.html" %}
 {% endblock %}

@@ -1,16 +1,18 @@
 <nav class="navbar">
-  <a class="logo" href="{% url 'polls:home' %}">Kararsızım</a>
+  <a class="logo" href="{% url 'polls:home' %}">
+    <span aria-hidden="true">🤔</span><span class="logo-text">Kararsızım</span>
+  </a>
   <div class="nav-actions">
-    <a class="cta" href="{% url 'polls:create' %}">Anket Oluştur</a>
+    <a class="btn btn-primary" href="{% url 'polls:create' %}">Anket Oluştur</a>
     {% if user.is_authenticated %}
       <a class="username" href="{% url 'polls:user_polls' user.username %}">@{{ user.username }}</a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
-        <button type="submit">Çıkış</button>
+        <button type="submit" class="btn btn-ghost">Çıkış</button>
       </form>
     {% else %}
-      <a href="{% url 'accounts:login' %}">Giriş Yap</a>
-      <a href="{% url 'accounts:register' %}">Üye Ol</a>
+      <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Giriş Yap</a>
+      <a class="btn btn-soft" href="{% url 'accounts:register' %}">Üye Ol</a>
     {% endif %}
   </div>
 </nav>

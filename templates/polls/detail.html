@@ -6,10 +6,11 @@
     <h1>{{ poll.question }}</h1>
     <p class="meta">
       <a href="{% url 'polls:user_polls' poll.author.username %}">@{{ poll.author.username }}</a>
-      · {{ poll.created_at|ago }} · <span data-total>{{ total }} oy</span>
+      <span>{{ poll.created_at|ago }}</span>
+      <span class="badge badge-count" data-total>{{ total }} oy</span>
     </p>
     {% if poll.description %}{{ poll.description|linebreaks }}{% endif %}
-    {% if not poll.is_active %}<p class="closed">Bu anket oylamaya kapandı</p>{% endif %}
+    {% if not poll.is_active %}<p><span class="badge badge-closed">Bu anket oylamaya kapandı</span></p>{% endif %}
     {% if can_vote %}<p class="help" data-vote-hint>Oy vermek için bir seçeneğe dokun. Oyunu sonradan değiştiremezsin.</p>{% endif %}
     <form method="post" action="{% url 'polls:vote' poll.id %}" id="vote-form">
       {% csrf_token %}
@@ -39,7 +40,7 @@
           <summary>Oylamaya kapat</summary>
           <p>Kapatılan anket yeniden açılamaz.</p>
           <form method="post" action="{% url 'polls:close' poll.id %}">
-            {% csrf_token %}<button type="submit">Evet, kapat</button>
+            {% csrf_token %}<button type="submit" class="btn btn-soft">Evet, kapat</button>
           </form>
         </details>
       {% endif %}
@@ -47,7 +48,7 @@
         <summary>Anketi sil</summary>
         <p>Anket ve tüm oyları kalıcı olarak silinecek.</p>
         <form method="post" action="{% url 'polls:delete' poll.id %}">
-          {% csrf_token %}<button type="submit">Evet, sil</button>
+          {% csrf_token %}<button type="submit" class="btn btn-danger">Evet, sil</button>
         </form>
       </details>
     </section>
