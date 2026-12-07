@@ -6,6 +6,7 @@ from django.urls import reverse
 from accounts.models import User
 
 from .models import Option, Poll, Vote
+from .utils import poll_results
 from .validators import validate_option_texts
 
 
@@ -216,3 +217,112 @@ class PollOwnerTests(TestCase):
 
         self.assertRedirects(self.client.post(self.delete_url), "/")
         self.assertFalse(Poll.objects.exists())
+
+
+class VotingTests(TestCase):
+    def setUp(self):
+        self.author = User.objects.create_user("ayse", "ayse@example.com", "test-parola-123")
+        self.voter = User.objects.create_user("veli", "veli@example.com", "test-parola-123")
+        self.poll = make_poll(self.author)
+        self.first, self.second = self.poll.options.all()
+        self.url = reverse("polls:vote", args=[self.poll.id])
+        self.detail_url = reverse("polls:detail", args=[self.poll.id])
+
+    def vote(self, option=None, client=None, **extra):
+        option_id = (option or self.first).id
+        return (client or self.client).post(self.url, {"option": option_id}, headers={"accept": "application/json"}, **extra)
+
+    def test_guest_vote_sets_cookie_and_returns_results(self):
+        response = self.vote()
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual((data["selected"], data["total"]), (self.first.id, 1))
+        self.assertEqual([o["percent"] for o in data["options"]], [100, 0])
+        cookie = response.cookies["kz_voter"]
+        self.assertTrue(cookie["httponly"])
+        self.assertEqual(cookie["samesite"], "Lax")
+        vote = Vote.objects.get()
+        self.assertTrue(vote.voter_key.startswith("a:"))
+        self.assertIsNone(vote.user)
+        self.assertNotIn(b"@example.com", response.content)
+
+    def test_guest_cannot_vote_twice(self):
+        self.vote()
+        response = self.vote(self.second)
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["selected"], self.first.id)
+        self.assertEqual(Vote.objects.count(), 1)
+
+    def test_tampered_cookie_is_ignored(self):
+        self.client.cookies["kz_voter"] = "sahte-deger"
+        self.assertEqual(self.vote().status_code, 200)
+        self.assertNotEqual(Vote.objects.get().voter_key, "a:sahte-deger")
+
+    def test_member_vote_counts_once_across_devices(self):
+        self.client.force_login(self.voter)
+        self.assertEqual(self.vote().status_code, 200)
+        self.assertEqual(Vote.objects.get().voter_key, f"u:{self.voter.id}")
+        other_device = self.client_class()
+        other_device.force_login(self.voter)
+        self.assertEqual(self.vote(self.second, client=other_device).status_code, 409)
+
+    def test_guest_who_logs_in_cannot_vote_again(self):
+        self.vote()
+        self.client.force_login(self.voter)
+        self.assertEqual(self.vote(self.second).status_code, 409)
+        self.assertEqual(Vote.objects.count(), 1)
+
+    def test_closed_poll_and_foreign_option_are_rejected(self):
+        other = make_poll(self.author, "Çay mı, kahve mi?", ("Çay", "Kahve"))
+        self.assertEqual(self.vote(other.options.first()).status_code, 400)
+        for bad in ["", "abc", "999999999999999999999"]:
+            with self.subTest(option=bad):
+                response = self.client.post(self.url, {"option": bad}, headers={"accept": "application/json"})
+                self.assertEqual(response.status_code, 400)
+        self.poll.is_active = False
+        self.poll.save()
+        response = self.vote()
+        self.assertEqual(response.status_code, 403)
+        self.assertNotIn("options", response.json())
+        self.assertFalse(Vote.objects.exists())
+
+    def test_csrf_is_required_and_get_is_not_allowed(self):
+        strict = self.client_class(enforce_csrf_checks=True)
+        self.assertEqual(self.vote(client=strict).status_code, 403)
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertFalse(Vote.objects.exists())
+
+    def test_plain_form_post_redirects(self):
+        response = self.client.post(self.url, {"option": self.first.id}, follow=True)
+        self.assertRedirects(response, self.detail_url)
+        self.assertContains(response, "Oyun kaydedildi.")
+        self.assertContains(response, "%100 · 1 oy")
+
+    def test_results_are_hidden_until_allowed(self):
+        Vote.objects.create(poll=self.poll, option=self.first, voter_key="a:baskasi")
+        self.assertNotContains(self.client.get(self.detail_url), "%100")
+
+        self.client.force_login(self.author)
+        owner_view = self.client.get(self.detail_url)
+        self.assertContains(owner_view, "%100 · 1 oy")
+        self.assertTrue(owner_view.context["can_vote"])
+        self.client.logout()
+
+        self.poll.is_active = False
+        self.poll.save()
+        self.assertContains(self.client.get(self.detail_url), "%100 · 1 oy")
+
+    def test_percentages_add_up_to_100(self):
+        poll = make_poll(self.author, "Üç seçenekli soru", ("a", "b", "c"))
+        for i, option in enumerate(poll.options.all()):
+            Vote.objects.create(poll=poll, option=option, voter_key=f"a:{i}")
+        options, total = poll_results(poll)
+        self.assertEqual(total, 3)
+        self.assertEqual([o.percent for o in options], [34, 33, 33])
+
+    def test_voted_badge_on_cards(self):
+        self.assertNotContains(self.client.get("/"), "Oy verdin")
+        self.vote()
+        for url in ["/", "/u/ayse/"]:
+            with self.subTest(url=url):
+                self.assertContains(self.client.get(url), "Oy verdin ✓")

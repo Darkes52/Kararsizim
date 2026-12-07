@@ -8,9 +8,9 @@
   <ul class="options">
     {% for option in poll.options.all %}<li>{{ option.text }}</li>{% endfor %}
   </ul>
-  {% if poll.is_active %}
-    <a href="{% url 'polls:detail' poll.id %}">Oyla →</a>
-  {% else %}
-    <span class="closed">Bu anket oylamaya kapandı</span>
-  {% endif %}
+  {% if poll.has_voted %}<span class="voted">Oy verdin ✓</span>{% endif %}
+  {% if not poll.is_active %}<span class="closed">Bu anket oylamaya kapandı</span>{% endif %}
+  <a href="{% url 'polls:detail' poll.id %}">
+    {% if poll.is_active and not poll.has_voted %}Oyla →{% else %}Sonuçlar →{% endif %}
+  </a>
 </article>

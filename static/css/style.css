@@ -24,3 +24,15 @@ button { padding: .4rem 1rem; font: inherit; cursor: pointer; }
 .field textarea { box-sizing: border-box; width: 100%; padding: .5rem; font: inherit; }
 fieldset { border: 0; padding: 0; margin-inline: 0; }
 [hidden] { display: none !important; }
+.choices { list-style: none; padding: 0; }
+.choices li { margin-bottom: .5rem; }
+.choice { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: .75rem; width: 100%; padding: .75rem; text-align: left; color: inherit; background: #fff; border: 1px solid #ccc; border-radius: 10px; }
+.choice:disabled { cursor: default; opacity: 1; }
+.choice.selected { border: 2px solid #4b3fd1; font-weight: 600; }
+.bar { position: absolute; inset: 0 auto 0 0; background: #e8e5fb; transition: width .6s ease; }
+.label, .result { position: relative; }
+.result { white-space: nowrap; font-size: .9rem; }
+.mine { font-size: .8rem; margin-left: .4rem; }
+.voted { color: #2e7d32; font-weight: 600; margin-right: .75rem; }
+.message.error { background: #fdecea; }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }

@@ -45,3 +45,53 @@
 
   refresh();
 })();
+
+// Voting: one tap sends the vote and fills the result bars without a reload.
+(function () {
+  const form = document.getElementById("vote-form");
+  if (!form) return;
+
+  const buttons = form.querySelectorAll(".choice");
+  const status = form.querySelector(".vote-status");
+  const setDisabled = (value) => buttons.forEach((button) => { button.disabled = value; });
+  const cookie = (name) =>
+    document.cookie.split("; ").find((part) => part.startsWith(`${name}=`))?.split("=")[1] ?? "";
+
+  function showResults(data) {
+    data.options.forEach((option) => {
+      const button = form.querySelector(`.choice[value="${option.id}"]`);
+      if (!button) return;
+      const chosen = option.id === data.selected;
+      button.classList.toggle("selected", chosen);
+      button.querySelector(".mine").hidden = !chosen;
+      button.querySelector(".bar").style.width = `${option.percent}%`;
+      button.querySelector(".result").textContent = `%${option.percent} · ${option.votes} oy`;
+    });
+    document.querySelector("[data-total]").textContent = `${data.total} oy`;
+    document.querySelector("[data-vote-hint]")?.remove();
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const chosen = event.submitter;
+    if (!chosen) return;
+    const body = new FormData(form);
+    body.set("option", chosen.value);
+    setDisabled(true);
+    status.textContent = "";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "X-CSRFToken": cookie("csrftoken"), Accept: "application/json" },
+        body,
+      });
+      const data = await response.json();
+      status.textContent = data.message;
+      if (data.options) showResults(data);
+      else if (response.status !== 403) setDisabled(false);
+    } catch {
+      status.textContent = "Oy gönderilemedi. Sayfayı yenileyip tekrar dene.";
+      setDisabled(false);
+    }
+  });
+})();
