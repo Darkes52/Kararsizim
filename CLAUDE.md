@@ -44,7 +44,7 @@ Tek bir uygulama, sınıf veya test metodu:
 [config/settings.py](config/settings.py) veritabanını şöyle seçer:
 
 - `manage.py test` → her zaman SQLite.
-- Diğer komutlar, `.env` içinde `DATABASE_URL` doluysa → **gerçek Supabase** (transaction pooler, port 6543). `migrate` canlı veritabanını değiştirir.
+- Diğer komutlar, `.env` içinde `DATABASE_URL` doluysa → **gerçek Supabase** (transaction pooler, port 6543). Parola ayrı `DATABASE_PASSWORD` satırında olabilir. `migrate` canlı veritabanını değiştirir.
 - `DATABASE_URL` boş ve `DEBUG=True` → sessizce yerel `db.sqlite3`. `migrate` öncesi hangisine bağlı olduğunu doğrula.
 - `DEBUG=False` iken `DATABASE_URL` veya `SECRET_KEY` eksikse uygulama bilerek açılmaz.
 

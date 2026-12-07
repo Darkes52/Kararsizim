@@ -76,7 +76,12 @@ AUTH_USER_MODEL = "accounts.User"
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 
 if DATABASE_URL and not TESTING:
-    DATABASES = {"default": dj_database_url.parse(DATABASE_URL, ssl_require=True)}
+    # The password may be given on its own line, so the address can be pasted
+    # exactly as Supabase shows it, placeholder included.
+    url = DATABASE_URL.replace(":[YOUR-PASSWORD]", "")
+    DATABASES = {"default": dj_database_url.parse(url, ssl_require=True)}
+    if os.getenv("DATABASE_PASSWORD"):
+        DATABASES["default"]["PASSWORD"] = os.getenv("DATABASE_PASSWORD")
     DATABASES["default"]["CONN_MAX_AGE"] = 0
     DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 elif DEBUG or TESTING:
