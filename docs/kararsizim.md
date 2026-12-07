@@ -165,6 +165,11 @@ kararsizim/
 | `/kayit/` | `register` | Misafir | E-posta, kullanıcı adı, parola, parola tekrar |
 | `/giris/` | `login` | Misafir | E-posta + parola |
 | `/cikis/` | `logout` (POST) | Üye | |
+| `/hesabim/` | `account` | Üye | Kendi bilgileri: kullanıcı adı, e-posta, üyelik tarihi, sayılar |
+| `/hesabim/duzenle/` | `edit_profile` | Üye | Kullanıcı adı ve e-posta değiştirme (mevcut parola istenir) |
+| `/hesabim/parola/` | `password` | Üye | Parola değiştirme |
+| `/hesabim/sil/` | `delete_account` | Üye (yönetici hariç) | Parola onayıyla hesabı ve anketlerini siler; verdiği oylar isimsiz kalır |
+| `/oylarim/` | `voted_polls` | Üye | Oy verdiği anketler |
 | `/admin/` | Django admin | Superuser | |
 
 **Davranış kuralları:**
@@ -177,7 +182,7 @@ kararsizim/
 - Anket sahibi kendi anketinin sonuçlarını oy vermeden de görebilir.
 - Kapanan anketin sonuçlarını oy vermemiş olanlar dahil herkes görebilir.
 - Prototipte "şikayet et" özelliği yok; uygunsuz anketler admin panelinden silinir.
-- Hiçbir template'te, JSON yanıtında veya admin dışı yerde `email` alanı kullanılmaz.
+- `email` alanı public sayfalarda ve JSON yanıtlarında kullanılmaz; yalnızca kişinin kendi `/hesabim/` sayfalarında görünür.
 
 ---
 
@@ -225,7 +230,7 @@ kararsizim/
 - Logo: "Kararsızım" kelimesi gradient metin (`background-clip: text`) + küçük 🤔 ya da "?" ikonu.
 
 ### 6.4 Bileşenler
-- **Navbar:** Solda logo, sağda: (misafir) "Giriş Yap" + "Üye Ol"; (üye) "@kullaniciadi", "Anket Oluştur" (gradient pill), "Çıkış".
+- **Navbar:** Solda logo, sağda: (misafir) "Giriş Yap" + "Üye Ol"; (üye) "Anket Oluştur" (gradient pill), "👤 Hesabım", "Çıkış Yap".
 - **Anket kartı:** Soru (kalın), yazar `@kullaniciadi` · göreli zaman ("3 saat önce" → `timesince`), toplam oy rozeti, seçenekler önizlemesi ya da "Oyla →" butonu.
 - **Oylama:** Seçeneğe tıklanınca fetch ile POST; başarılıysa çubuklar 0'dan yüzdesine **animasyonla** dolar (CSS `transition: width .6s ease`).
 - **Anket oluşturma formu:** Başlangıçta 2 seçenek alanı; "+ Seçenek ekle" butonu (5'e ulaşınca gizlenir); 2'den fazla seçenekte her alanın yanında "×" kaldır butonu. Canlı karakter sayacı.
@@ -426,7 +431,7 @@ kararsizim/
 - Anket başına yorumlar
 - Kötüye kullanım önlemleri: IP hash, rate limit, reCAPTCHA/Turnstile, raporlama
 - E-posta doğrulama ve şifre sıfırlama
-- Profil sayfası düzenleme, avatar
+- Avatar ve herkese açık profil bilgisi
 - Karanlık mod
 - PWA desteği
 

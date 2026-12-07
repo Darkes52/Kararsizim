@@ -24,6 +24,52 @@ class RegisterForm(UserCreationForm):
         return email
 
 
+class CurrentPasswordMixin(forms.Form):
+    """Ask for the password again before a sensitive change."""
+
+    current_password = forms.CharField(
+        label="Mevcut parolan", strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "current-password"})
+    )
+
+    def clean_current_password(self):
+        password = self.cleaned_data["current_password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("Parola hatalı.")
+        return password
+
+
+class ProfileForm(CurrentPasswordMixin, forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("email", "username")
+        help_texts = {
+            "email": "Kimseye gösterilmez.",
+            "username": "3–30 karakter: İngilizce harf, rakam, alt çizgi ve nokta. Herkese görünür.",
+        }
+
+    def __init__(self, user, *args, **kwargs):
+        # Edit a fresh copy: an invalid form must not alter request.user.
+        super().__init__(*args, instance=User.objects.get(pk=user.pk), **kwargs)
+        self.user = user
+
+    def _unique(self, field, value):
+        if User.objects.exclude(pk=self.instance.pk).filter(**{f"{field}__iexact": value}).exists():
+            raise forms.ValidationError(User._meta.get_field(field).error_messages["unique"])
+        return value
+
+    def clean_email(self):
+        return self._unique("email", self.cleaned_data["email"].lower())
+
+    def clean_username(self):
+        return self._unique("username", self.cleaned_data["username"])
+
+
+class DeleteAccountForm(CurrentPasswordMixin):
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+
 class EmailLoginForm(forms.Form):
     """Log in with e-mail and password. The admin site still uses the username."""
 

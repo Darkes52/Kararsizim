@@ -3,6 +3,9 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
+from polls.models import Poll, Vote
+from polls.tests import make_poll
+
 from .models import User
 
 
@@ -135,3 +138,89 @@ class LoginLogoutTests(TestCase):
         self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)
         self.assertRedirects(self.client.post(reverse("accounts:logout")), reverse("polls:home"))
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("ayse", "ayse@example.com", "test-parola-123")
+        self.other = User.objects.create_user("veli", "veli@example.com", "test-parola-123")
+        self.client.force_login(self.user)
+
+    def edit(self, **overrides):
+        data = {"email": "ayse@example.com", "username": "ayse", "current_password": "test-parola-123", **overrides}
+        return self.client.post(reverse("accounts:edit_profile"), data)
+
+    def test_pages_require_login(self):
+        self.client.logout()
+        for name in ["accounts:account", "accounts:edit_profile", "accounts:password", "accounts:delete_account", "polls:voted"]:
+            with self.subTest(name=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 302)
+                self.assertIn(reverse("accounts:login"), response["Location"])
+
+    def test_account_shows_only_own_information(self):
+        response = self.client.get(reverse("accounts:account"))
+        self.assertContains(response, "ayse@example.com")
+        self.assertNotContains(response, "veli@example.com")
+        self.assertContains(response, "Çıkış Yap")
+
+    def test_edit_profile(self):
+        self.assertRedirects(self.edit(email="Yeni@Example.com", username="Ayse.K"), reverse("accounts:account"))
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.username, self.user.email), ("Ayse.K", "yeni@example.com"))
+
+    def test_edit_profile_rejects_bad_input(self):
+        for overrides, message in [
+            ({"current_password": "yanlis", "username": "yeniad"}, "Parola hatalı."),
+            ({"email": "VELI@example.com"}, "Bu e-posta adresi zaten kayıtlı."),
+            ({"username": "Veli"}, "Bu kullanıcı adı alınmış."),
+        ]:
+            with self.subTest(overrides=overrides):
+                response = self.edit(**overrides)
+                self.assertContains(response, message, count=1)
+                # The menu still belongs to the saved account, not the rejected input.
+                self.assertContains(response, 'title="@ayse"')
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.username, self.user.email), ("ayse", "ayse@example.com"))
+
+    def test_change_password_keeps_session(self):
+        data = {
+            "old_password": "test-parola-123",
+            "new_password1": "bambaska-zor-parola-7",
+            "new_password2": "bambaska-zor-parola-7",
+        }
+        self.assertRedirects(self.client.post(reverse("accounts:password"), data), reverse("accounts:account"))
+        self.assertEqual(self.client.get(reverse("accounts:account")).status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("bambaska-zor-parola-7"))
+
+    def test_delete_account_needs_password(self):
+        own = make_poll(self.user)
+        foreign = make_poll(self.other, "Velinin sorusu")
+        Vote.objects.create(poll=foreign, option=foreign.options.first(), user=self.user, voter_key=f"u:{self.user.id}")
+        url = reverse("accounts:delete_account")
+
+        self.assertContains(self.client.post(url, {"current_password": "yanlis"}), "Parola hatalı.")
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+        self.assertRedirects(self.client.post(url, {"current_password": "test-parola-123"}), reverse("polls:home"))
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(Poll.objects.filter(pk=own.pk).exists())
+        self.assertEqual(foreign.votes.count(), 1)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_superuser_cannot_delete_account_here(self):
+        admin = User.objects.create_superuser("yonetici", "yonetici@example.com", "test-parola-123")
+        self.client.force_login(admin)
+        self.client.post(reverse("accounts:delete_account"), {"current_password": "test-parola-123"})
+        self.assertTrue(User.objects.filter(pk=admin.pk).exists())
+
+    def test_voted_polls_page(self):
+        voted = make_poll(self.other, "Oy verdiğim soru")
+        make_poll(self.other, "Oy vermediğim soru")
+        Vote.objects.create(poll=voted, option=voted.options.first(), user=self.user, voter_key=f"u:{self.user.id}")
+        Vote.objects.create(poll=voted, option=voted.options.first(), voter_key="a:baskasi")
+        response = self.client.get(reverse("polls:voted"))
+        self.assertContains(response, "Oy verdiğim soru")
+        self.assertNotContains(response, "Oy vermediğim soru")
+        self.assertEqual(response.context["page"][0].total_votes, 2)

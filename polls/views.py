@@ -126,6 +126,13 @@ def vote_response(request, poll, status, message, selected_id=None):
 
 
 @login_required
+def voted_polls(request):
+    voted = Vote.objects.filter(voter_key__in=voter_keys(request)).values("poll_id")
+    page = paginate(request, polls_with_details().filter(pk__in=voted).order_by(*ORDERINGS["yeni"]))
+    return render(request, "polls/voted.html", {"page": page})
+
+
+@login_required
 def poll_create(request):
     form = PollForm(request.POST or None)
     if request.method == "POST" and form.is_valid():

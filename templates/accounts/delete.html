@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Hesabımı Sil · Kararsızım{% endblock %}
+{% block content %}
+  <div class="panel">
+  <h1>Hesabımı Sil</h1>
+  <p class="notice">Hesabın ve açtığın tüm anketler kalıcı olarak silinir. Başkalarının anketlerine verdiğin oylar isimsiz olarak kalır. Bu işlem geri alınamaz.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="btn btn-danger btn-block">Hesabımı Kalıcı Olarak Sil</button>
+  </form>
+  <p class="panel-footer"><a href="{% url 'accounts:account' %}">Vazgeç</a></p>
+  </div>
+{% endblock %}

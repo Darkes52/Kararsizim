@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Hesabım · Kararsızım{% endblock %}
+{% block content %}
+  <header class="hero"><h1>Hesabım</h1></header>
+  {% include "partials/account_tabs.html" with active="account" %}
+  <div class="panel panel-wide">
+    <dl class="info">
+      <dt>Kullanıcı adı</dt><dd>@{{ user.username }}</dd>
+      <dt>E-posta <span class="help">(yalnızca sen görürsün)</span></dt><dd>{{ user.email }}</dd>
+      <dt>Üyelik tarihi</dt><dd>{{ user.date_joined|date:"j F Y" }}</dd>
+      <dt>Açtığın anket</dt><dd>{{ poll_count }}</dd>
+      <dt>Üye olarak verdiğin oy</dt><dd>{{ vote_count }}</dd>
+    </dl>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'accounts:edit_profile' %}">Bilgilerimi Düzenle</a>
+      <a class="btn btn-soft" href="{% url 'accounts:password' %}">Parola Değiştir</a>
+    </div>
+    {% if not user.is_superuser %}
+      <p class="panel-footer"><a class="danger-link" href="{% url 'accounts:delete_account' %}">Hesabımı sil</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

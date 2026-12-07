@@ -5,6 +5,7 @@
     <h1>@{{ author.username }}</h1>
     <p>{{ page.paginator.count }} anket</p>
   </header>
+  {% if user == author %}{% include "partials/account_tabs.html" with active="polls" %}{% endif %}
   {% for poll in page %}
     {% include "partials/poll_card.html" %}
   {% empty %}

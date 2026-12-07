@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Oy Verdiklerim · Kararsızım{% endblock %}
+{% block content %}
+  <header class="hero"><h1>Oy Verdiklerim</h1></header>
+  {% include "partials/account_tabs.html" with active="voted" %}
+  {% for poll in page %}
+    {% include "partials/poll_card.html" %}
+  {% empty %}
+    <div class="card empty">
+      <div class="empty-icon" aria-hidden="true">🗳️</div>
+      <p>Henüz hiçbir ankete oy vermedin.</p>
+      <a class="btn btn-primary" href="{% url 'polls:home' %}">Anketlere göz at</a>
+    </div>
+  {% endfor %}
+  {% include "partials/pagination.html" %}
+{% endblock %}

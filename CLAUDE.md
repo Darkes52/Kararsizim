@@ -54,7 +54,7 @@ Supabase `public` şemasını Data API ile dışarı açtığı için, tüm Djan
 
 - **Özel kullanıcı modeli:** `accounts.User` ve `AUTH_USER_MODEL`, projedeki ilk `migrate`'ten önce tanımlanmış olmalı.
 - **Oy kimliği:** her oy bir `voter_key` taşır (`u:<id>` üye, `a:<uuid>` imzalı `kz_voter` çerezi) ve `(poll, voter_key)` benzersizdir. Üye için çerezdeki misafir anahtarı da kontrol edilir (docs Bölüm 4.5).
-- **E-posta gizliliği:** e-posta adresi hiçbir public template'te, JSON yanıtında veya log'da yer almaz; arayüzde yalnızca kullanıcı adı görünür.
+- **E-posta gizliliği:** e-posta adresi public template'lerde, JSON yanıtlarında veya log'da yer almaz; yalnızca kişinin kendi `/hesabim/` sayfalarında görünür.
 - **Statik dosyalar:** WhiteNoise `static/` klasöründen doğrudan sunar (`WHITENOISE_USE_FINDERS`); build adımı yoktur.
 
 ## Çalışma kuralları

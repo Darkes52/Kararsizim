@@ -5,10 +5,12 @@
   <div class="nav-actions">
     <a class="btn btn-primary" href="{% url 'polls:create' %}">Anket Oluştur</a>
     {% if user.is_authenticated %}
-      <a class="username" href="{% url 'polls:user_polls' user.username %}">@{{ user.username }}</a>
+      <a class="btn btn-soft" href="{% url 'accounts:account' %}" title="@{{ user.username }}">
+        <span aria-hidden="true">👤</span> Hesabım
+      </a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
-        <button type="submit" class="btn btn-ghost">Çıkış</button>
+        <button type="submit" class="btn btn-ghost">Çıkış Yap</button>
       </form>
     {% else %}
       <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Giriş Yap</a>

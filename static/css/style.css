@@ -54,7 +54,6 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .logo-text { background: var(--gradient-strong); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .nav-actions form { margin: 0; }
-.username { font-weight: 700; text-decoration: none; padding: .3rem .4rem; overflow-wrap: anywhere; }
 
 /* Buttons */
 .btn {
@@ -78,8 +77,8 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .hero { text-align: center; padding: 1rem 0 .25rem; }
 .hero h1 { font-size: 1.9rem; margin-bottom: .25rem; }
 .hero p { color: var(--text-muted); margin: 0 0 1rem; }
-.tabs { display: flex; justify-content: center; gap: .25rem; width: max-content; margin: 0 auto 1.25rem; padding: .3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
-.tabs a { padding: .4rem 1.2rem; border-radius: 999px; text-decoration: none; color: var(--text-muted); font-weight: 700; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; width: max-content; max-width: 100%; margin: 0 auto 1.25rem; padding: .3rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.tabs a { text-align: center; padding: .4rem .9rem; border-radius: 999px; text-decoration: none; color: var(--text-muted); font-weight: 700; }
 .tabs a:hover { background: var(--primary-tint); }
 .tabs a[aria-current="page"] { background: var(--gradient-strong); color: #fff; }
 
@@ -171,6 +170,13 @@ fieldset { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
 .empty-icon { font-size: 3rem; line-height: 1; margin-bottom: .5rem; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: .75rem; margin-top: 1.5rem; color: var(--text-muted); }
 
+/* Account page */
+.info { margin: 0 0 1.25rem; }
+.info dt { color: var(--text-muted); font-size: .85rem; }
+.info dd { margin: 0 0 .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--border); font-weight: 700; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.danger-link { color: #BE123C; }
+
 /* Toasts (Django messages) */
 .toasts { position: fixed; z-index: 10; top: .75rem; left: .75rem; right: .75rem; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; list-style: none; margin: 0; padding: 0; pointer-events: none; }
 .toast { max-width: 360px; padding: .75rem 1.1rem; background: var(--accent-lime-tint); border-left: 5px solid var(--accent-lime); border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 27, 46, .16); font-weight: 700; animation: rise .3s ease both; transition: opacity .4s ease; }
@@ -181,7 +187,9 @@ fieldset { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
 @keyframes grow { from { width: 0; } }
 
 @media (max-width: 479px) {
-  .nav-actions .btn { min-height: 2.35rem; padding: .3rem .8rem; font-size: .88rem; }
+  .nav-actions { gap: .35rem; }
+  .nav-actions .btn { min-height: 2.35rem; padding: .3rem .6rem; font-size: .84rem; }
+  .tabs a { padding: .35rem .6rem; font-size: .88rem; }
 }
 
 @media (min-width: 640px) {

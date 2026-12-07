@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Hesabım">
+  <a href="{% url 'accounts:account' %}" {% if active == "account" %}aria-current="page"{% endif %}>Bilgilerim</a>
+  <a href="{% url 'polls:user_polls' user.username %}" {% if active == "polls" %}aria-current="page"{% endif %}>Anketlerim</a>
+  <a href="{% url 'polls:voted' %}" {% if active == "voted" %}aria-current="page"{% endif %}>Oy Verdiklerim</a>
+</nav>
