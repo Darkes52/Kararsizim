@@ -68,6 +68,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+AUTH_USER_MODEL = "accounts.User"
 
 # Database: Supabase Postgres through the transaction pooler (port 6543).
 # Tests always run on a throwaway SQLite database. Without DATABASE_URL,

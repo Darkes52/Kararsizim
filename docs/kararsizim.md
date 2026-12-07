@@ -100,7 +100,7 @@ kararsizim/
 ### 4.1 `accounts.User` (özel kullanıcı modeli — `AbstractUser`'dan türetilir)
 | Alan | Tip | Kural |
 |---|---|---|
-| `username` | CharField(30) | Benzersiz, 3–30 karakter, sadece harf/rakam/`_`/`.`; büyük-küçük harf duyarsız benzersiz olmalı |
+| `username` | CharField(30) | Benzersiz, 3–30 karakter, sadece İngilizce harf/rakam/`_`/`.` (en az bir harf veya rakam); büyük-küçük harf duyarsız benzersiz olmalı |
 | `email` | EmailField | **Benzersiz, zorunlu**, asla public sayfalarda gösterilmez |
 | `password` | (Django) | Django'nun şifre doğrulayıcıları açık, min. 8 karakter |
 | `date_joined` | (Django) | |
@@ -255,7 +255,7 @@ kararsizim/
 - **Önemli:** Supabase, `public` şemasındaki tabloları Data API (PostgREST) üzerinden dışarıya açabilir. Django tabloları oluştuktan sonra tüm tablolarda **RLS etkinleştirilir (policy eklenmeden)** ya da proje ayarlarından Data API kapatılır. Django `postgres` rolüyle bağlandığı için RLS'ten etkilenmez.
 - Supabase **geliştirmenin başından itibaren** kullanılır; `DATABASE_URL` lokalde `.env` dosyasından okunur.
 - Testler Supabase'de değil, geçici bir **SQLite** veritabanında çalışır.
-- Yeni tablo oluşturan her migration'dan sonra o tablolarda RLS hemen etkinleştirilir.
+- RLS, `polls/security.py` tarafından her `migrate` sonunda tüm Django tablolarında otomatik etkinleştirilir.
 - Migration'lar **lokalden** çalıştırılır: `python manage.py migrate` (Vercel build sırasında değil).
 
 ---

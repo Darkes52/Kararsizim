@@ -48,7 +48,7 @@ Tek bir uygulama, sınıf veya test metodu:
 - `DATABASE_URL` boş ve `DEBUG=True` → sessizce yerel `db.sqlite3`. `migrate` öncesi hangisine bağlı olduğunu doğrula.
 - `DEBUG=False` iken `DATABASE_URL` veya `SECRET_KEY` eksikse uygulama bilerek açılmaz.
 
-Supabase `public` şemasını Data API ile dışarı açtığı için, **yeni tablo oluşturan her migration'dan sonra o tablolarda RLS etkinleştirilir** (policy eklenmeden). Django `postgres` rolüyle bağlandığından etkilenmez. Supabase Auth ve supabase-js kullanılmaz; kimlik doğrulama Django'nundur.
+Supabase `public` şemasını Data API ile dışarı açtığı için, tüm Django tablolarında RLS açık olmalı (policy eklenmeden). Bunu `polls/security.py` her `migrate` sonunda otomatik yapar. Django `postgres` rolüyle bağlandığından etkilenmez. Supabase Auth ve supabase-js kullanılmaz; kimlik doğrulama Django'nundur.
 
 ## Birden çok dosyayı ilgilendiren kurallar
 
