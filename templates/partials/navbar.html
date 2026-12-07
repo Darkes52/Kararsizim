@@ -1,0 +1,15 @@
+<nav class="navbar">
+  <a class="logo" href="{% url 'polls:home' %}">Kararsızım</a>
+  <div class="nav-actions">
+    {% if user.is_authenticated %}
+      <span class="username">@{{ user.username }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Çıkış</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}">Giriş Yap</a>
+      <a href="{% url 'accounts:register' %}">Üye Ol</a>
+    {% endif %}
+  </div>
+</nav>

@@ -48,3 +48,90 @@ class UserModelTests(TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertTrue(User.objects.filter(username="zeynep", email="zeynep@example.com").exists())
+
+
+class RegisterViewTests(TestCase):
+    def setUp(self):
+        User.objects.create_user("Ayse", "ayse@example.com", "test-parola-123")
+
+    def register(self, **overrides):
+        data = {
+            "email": "mehmet@example.com",
+            "username": "mehmet",
+            "password1": "uzun-ve-zor-parola-42",
+            "password2": "uzun-ve-zor-parola-42",
+            **overrides,
+        }
+        return self.client.post(reverse("accounts:register"), data)
+
+    def test_register_logs_in_and_hides_email(self):
+        response = self.client.post(
+            reverse("accounts:register"),
+            {
+                "email": "Mehmet@Example.com",
+                "username": "mehmet",
+                "password1": "uzun-ve-zor-parola-42",
+                "password2": "uzun-ve-zor-parola-42",
+            },
+            follow=True,
+        )
+        self.assertRedirects(response, reverse("polls:home"))
+        self.assertContains(response, "@mehmet")
+        self.assertNotContains(response, "mehmet@example.com")
+        self.assertEqual(User.objects.get(username="mehmet").email, "mehmet@example.com")
+
+    def test_taken_email_and_username_are_reported_once(self):
+        for field, value, message in [
+            ("email", "AYSE@example.com", "Bu e-posta adresi zaten kayıtlı."),
+            ("username", "ayse", "Bu kullanıcı adı alınmış."),
+        ]:
+            with self.subTest(field=field):
+                response = self.register(**{field: value})
+                self.assertContains(response, message, count=1)
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_invalid_input_is_rejected(self):
+        for overrides in [
+            {"username": "boş luk"},
+            {"password1": "kisa1", "password2": "kisa1"},
+            {"password2": "baska-bir-parola-99"},
+            {"email": ""},
+        ]:
+            with self.subTest(overrides=overrides):
+                self.assertEqual(self.register(**overrides).status_code, 200)
+        self.assertEqual(User.objects.count(), 1)
+
+
+class LoginLogoutTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("ayse", "ayse@example.com", "test-parola-123")
+
+    def login(self, email="ayse@example.com", password="test-parola-123", **extra):
+        return self.client.post(reverse("accounts:login"), {"email": email, "password": password, **extra})
+
+    def test_login_with_email_ignoring_case(self):
+        self.assertRedirects(self.login(email="Ayse@Example.com"), reverse("polls:home"))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.user.id)
+
+    def test_wrong_credentials_give_the_same_message(self):
+        for email, password in [("ayse@example.com", "yanlis"), ("yok@example.com", "test-parola-123")]:
+            with self.subTest(email=email):
+                self.assertContains(self.login(email, password), "E-posta veya parola hatalı.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_next_is_followed_only_within_the_site(self):
+        self.assertEqual(self.login(next="/kayit/")["Location"], "/kayit/")
+        self.client.logout()
+        self.assertEqual(self.login(next="https://kotu.example.com/")["Location"], reverse("polls:home"))
+
+    def test_logged_in_users_are_sent_home(self):
+        self.client.force_login(self.user)
+        for name in ["accounts:register", "accounts:login"]:
+            with self.subTest(name=name):
+                self.assertRedirects(self.client.get(reverse(name)), reverse("polls:home"))
+
+    def test_logout_requires_post(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.get(reverse("accounts:logout")).status_code, 405)
+        self.assertRedirects(self.client.post(reverse("accounts:logout")), reverse("polls:home"))
+        self.assertNotIn("_auth_user_id", self.client.session)
