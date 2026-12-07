@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load poll_extras %}
+{% block title %}{{ poll.question }} · Kararsızım{% endblock %}
+{% block content %}
+  <article class="card">
+    <h1>{{ poll.question }}</h1>
+    <p class="meta">
+      <a href="{% url 'polls:user_polls' poll.author.username %}">@{{ poll.author.username }}</a>
+      · {{ poll.created_at|ago }} · {{ poll.total_votes }} oy
+    </p>
+    {% if poll.description %}{{ poll.description|linebreaks }}{% endif %}
+    {% if not poll.is_active %}<p class="closed">Bu anket oylamaya kapandı</p>{% endif %}
+    <ul class="options">
+      {% for option in poll.options.all %}<li>{{ option.text }}</li>{% endfor %}
+    </ul>
+  </article>
+
+  {% if user == poll.author %}
+    <section class="owner-actions" aria-label="Anket yönetimi">
+      {% if poll.is_active %}
+        <details>
+          <summary>Oylamaya kapat</summary>
+          <p>Kapatılan anket yeniden açılamaz.</p>
+          <form method="post" action="{% url 'polls:close' poll.id %}">
+            {% csrf_token %}<button type="submit">Evet, kapat</button>
+          </form>
+        </details>
+      {% endif %}
+      <details>
+        <summary>Anketi sil</summary>
+        <p>Anket ve tüm oyları kalıcı olarak silinecek.</p>
+        <form method="post" action="{% url 'polls:delete' poll.id %}">
+          {% csrf_token %}<button type="submit">Evet, sil</button>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+{% endblock %}

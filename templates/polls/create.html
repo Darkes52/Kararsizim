@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Anket Oluştur · Kararsızım{% endblock %}
+{% block content %}
+  <h1>Anket Oluştur</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        <div class="help" data-counter="{{ field.id_for_label }}" aria-live="polite"></div>
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+
+    <fieldset class="field" id="option-list" data-min="{{ min_options }}" data-max="{{ max_options }}">
+      <legend>Seçenekler ({{ min_options }}–{{ max_options }})</legend>
+      {% for value in form.option_values %}
+        <div class="option-row">
+          <input type="text" name="options" value="{{ value }}" maxlength="{{ option_max_length }}"
+                 aria-label="Seçenek {{ forloop.counter }}" placeholder="Seçenek {{ forloop.counter }}">
+          <button type="button" class="remove-option" aria-label="Seçeneği kaldır" hidden>×</button>
+        </div>
+      {% endfor %}
+      <button type="button" id="add-option" hidden>+ Seçenek ekle</button>
+      {% if form.option_errors %}
+        <ul class="errorlist">{% for error in form.option_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      {% endif %}
+    </fieldset>
+
+    <button type="submit" class="cta">Yayınla</button>
+  </form>
+{% endblock %}

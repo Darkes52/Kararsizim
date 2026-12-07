@@ -1,0 +1,16 @@
+{% load poll_extras %}
+<article class="card">
+  <h2><a href="{% url 'polls:detail' poll.id %}">{{ poll.question }}</a></h2>
+  <p class="meta">
+    <a href="{% url 'polls:user_polls' poll.author.username %}">@{{ poll.author.username }}</a>
+    · {{ poll.created_at|ago }} · {{ poll.total_votes }} oy
+  </p>
+  <ul class="options">
+    {% for option in poll.options.all %}<li>{{ option.text }}</li>{% endfor %}
+  </ul>
+  {% if poll.is_active %}
+    <a href="{% url 'polls:detail' poll.id %}">Oyla →</a>
+  {% else %}
+    <span class="closed">Bu anket oylamaya kapandı</span>
+  {% endif %}
+</article>

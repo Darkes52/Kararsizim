@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}@{{ author.username }} · Kararsızım{% endblock %}
+{% block content %}
+  <h1>@{{ author.username }}</h1>
+  {% for poll in page %}
+    {% include "partials/poll_card.html" %}
+  {% empty %}
+    <p>Henüz anket paylaşılmamış.</p>
+  {% endfor %}
+  {% include "partials/pagination.html" %}
+{% endblock %}

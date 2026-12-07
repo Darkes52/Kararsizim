@@ -2,6 +2,10 @@
 {% block title %}Giriş Yap · Kararsızım{% endblock %}
 {% block content %}
   <h1>Giriş Yap</h1>
+  {% url 'polls:create' as create_url %}
+  {% if next == create_url %}
+    <p class="message">Anket oluşturmak için giriş yap ya da <a href="{% url 'accounts:register' %}">üye ol</a>.</p>
+  {% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ next }}">

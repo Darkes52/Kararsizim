@@ -1,8 +1,9 @@
 <nav class="navbar">
   <a class="logo" href="{% url 'polls:home' %}">Kararsızım</a>
   <div class="nav-actions">
+    <a class="cta" href="{% url 'polls:create' %}">Anket Oluştur</a>
     {% if user.is_authenticated %}
-      <span class="username">@{{ user.username }}</span>
+      <a class="username" href="{% url 'polls:user_polls' user.username %}">@{{ user.username }}</a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
         <button type="submit">Çıkış</button>

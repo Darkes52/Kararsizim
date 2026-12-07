@@ -1,5 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Kararsız mı kaldın?</h1>
-  <p>Anketler çok yakında burada.</p>
+  <nav class="tabs" aria-label="Sıralama">
+    <a href="?sirala=yeni" {% if sort == "yeni" %}aria-current="page"{% endif %}>Yeni</a>
+    <a href="?sirala=populer" {% if sort == "populer" %}aria-current="page"{% endif %}>Popüler</a>
+  </nav>
+  {% for poll in page %}
+    {% include "partials/poll_card.html" %}
+  {% empty %}
+    <p>Henüz anket yok. İlk kararsızlığı sen paylaş!</p>
+    <p><a class="cta" href="{% url 'polls:create' %}">Anket Oluştur</a></p>
+  {% endfor %}
+  {% include "partials/pagination.html" %}
 {% endblock %}
