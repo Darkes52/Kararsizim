@@ -267,17 +267,14 @@ kararsizim/
 
 ## 8. Deployment (Vercel)
 
-- `config/wsgi.py` içinde Vercel'in bulabilmesi için: `app = application`.
-- `vercel.json` (başlangıç önerisi — uygulamadan önce Vercel'in güncel Python/Django dokümanını kontrol et):
-  ```json
-  {
-    "builds": [{ "src": "config/wsgi.py", "use": "@vercel/python" }],
-    "routes": [{ "src": "/(.*)", "dest": "config/wsgi.py" }]
-  }
-  ```
-- Statik dosyalar WhiteNoise ile servis edilir. Prototipte `collectstatic` adımına gerek kalmaması için `WHITENOISE_USE_FINDERS = True` kullanılabilir.
-- Vercel Environment Variables: `SECRET_KEY`, `DEBUG=False`, `DATABASE_URL`, `ALLOWED_HOSTS=.vercel.app`, `CSRF_TRUSTED_ORIGINS=https://*.vercel.app`.
-- Kaynak kod GitHub'a push'lanır, Vercel projesi repo'ya bağlanır.
+- Vercel, `manage.py` ve `WSGI_APPLICATION` üzerinden Django'yu kendiliğinden tanır; eski `builds`/`routes` yapısı kullanılmaz.
+- `vercel.json` yalnızca bölgeyi belirler: `fra1` (Supabase Frankfurt'ta).
+- `.python-version` Python 3.14'ü sabitler (Vercel varsayılanı 3.12'dir).
+- `STATIC_ROOT` tanımlı olduğu için Vercel build sırasında `collectstatic` çalıştırır ve statik dosyaları CDN'den sunar.
+- Vercel Environment Variables: `SECRET_KEY`, `DATABASE_URL`, `DATABASE_PASSWORD`. Build de ayarları okuduğu için bunlar ilk deploy'dan önce girilmelidir.
+- `DEBUG` verilmez (varsayılan `False`). Güvenli çerez ve proxy ayarları `VERCEL=1` iken kendiliğinden açılır; `ALLOWED_HOSTS` varsayılanı `.vercel.app` olur. Özel alan adı eklenirse `ALLOWED_HOSTS` ayrıca verilir.
+- Migration'lar build sırasında değil, lokalden çalıştırılır.
+- Kaynak kod GitHub'dadır; Vercel projesi repo'ya bağlanır.
 
 ---
 
@@ -411,8 +408,7 @@ kararsizim/
 @docs/kararsizim.md Bölüm 7 ve 8'e göre Faz 6'yı uygula:
 - Supabase'de bekleyen migration olmadığını ve tüm tablolarda RLS'in açık olduğunu kontrol et.
 - createsuperuser için bana komutu ver (parolayı ben gireceğim).
-- config/wsgi.py'ye "app = application" ekle, vercel.json oluştur
-  (önce Vercel'in güncel Python/Django dokümanını kontrol et).
+- Bölüm 8'deki Vercel dosyalarını hazırla (önce Vercel'in güncel Django dokümanını kontrol et).
 - Canlı güvenlik ayarlarını (DEBUG=False, secure cookie, proxy SSL header,
   ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS) ortam değişkenine bağla.
 - Vercel'e eklenmesi gereken ortam değişkenlerinin listesini çıkar.

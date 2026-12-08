@@ -25,8 +25,18 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("SECRET_KEY ortam değişkeni tanımlı değil.")
     SECRET_KEY = "insecure-local-development-key"
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+# Vercel sets VERCEL=1 both during the build and at run time.
+ON_VERCEL = os.getenv("VERCEL") == "1"
+
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", ".vercel.app" if ON_VERCEL else "localhost,127.0.0.1")
+# Only needed for other origins; requests from the site's own address pass without it.
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+if ON_VERCEL:
+    # HTTPS ends at Vercel's proxy, which reports it in this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -112,7 +122,12 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
-# Serve static files straight from the source folders, no collectstatic needed.
-WHITENOISE_USE_FINDERS = True
+# Locally WhiteNoise serves straight from the source folders and picks up CSS/JS
+# edits on the next reload, even with DEBUG=False. On Vercel the build runs
+# collectstatic into STATIC_ROOT and the CDN serves the files.
+WHITENOISE_USE_FINDERS = not ON_VERCEL
+WHITENOISE_AUTOREFRESH = not ON_VERCEL
+if not ON_VERCEL:
+    WHITENOISE_MAX_AGE = 0
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
