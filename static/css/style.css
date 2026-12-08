@@ -177,6 +177,11 @@ fieldset { border: 0; margin-inline: 0; padding: 0; min-width: 0; }
 .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .danger-link { color: #BE123C; }
 
+/* 404 page */
+.not-found .empty-icon { animation: wobble 2.4s ease-in-out infinite; }
+.error-code { margin: 0; font-size: 5rem; font-weight: 800; line-height: 1.1; background: var(--gradient-strong); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+
 /* Toasts (Django messages) */
 .toasts { position: fixed; z-index: 10; top: .75rem; left: .75rem; right: .75rem; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; list-style: none; margin: 0; padding: 0; pointer-events: none; }
 .toast { max-width: 360px; padding: .75rem 1.1rem; background: var(--accent-lime-tint); border-left: 5px solid var(--accent-lime); border-radius: 12px; box-shadow: 0 10px 30px rgba(30, 27, 46, .16); font-weight: 700; animation: rise .3s ease both; transition: opacity .4s ease; }

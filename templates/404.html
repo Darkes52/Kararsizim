@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sayfa bulunamadı · Kararsızım{% endblock %}
+{% block content %}
+  <div class="card empty not-found">
+    <div class="empty-icon" aria-hidden="true">🤔</div>
+    <p class="error-code" aria-hidden="true">404</p>
+    <h1>Bu sayfa da kararsız kalmış</h1>
+    <p>Aradığın sayfa silinmiş, taşınmış ya da hiç var olmamış olabilir.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'polls:home' %}">Anketlere Dön</a>
+      <a class="btn btn-soft" href="{% url 'polls:create' %}">Anket Oluştur</a>
+    </div>
+  </div>
+{% endblock %}

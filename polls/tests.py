@@ -326,3 +326,12 @@ class VotingTests(TestCase):
         for url in ["/", "/u/ayse/"]:
             with self.subTest(url=url):
                 self.assertContains(self.client.get(url), "Oy verdin ✓")
+
+
+class NotFoundPageTests(TestCase):
+    def test_own_404_page_is_used(self):
+        for url in ["/boyle-bir-sayfa-yok/", "/anket/999999/", "/u/yok/"]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, "Bu sayfa da kararsız kalmış", status_code=404)
+                self.assertTemplateUsed(response, "404.html")
